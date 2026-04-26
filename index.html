@@ -1,227 +1,592 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>The Human Stack</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<style>
-body {
-  margin: 0;
-  font-family: Inter, system-ui, sans-serif;
-  background: #0A0A0A;
-  color: #EAEAEA;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Human Stack</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --border: #2a2a2a;
+      --text: #eaeaea;
+      --muted: rgba(234, 234, 234, 0.52);
+    }
 
-.screen {
-  display: none;
-  width: 100%;
-  max-width: 480px;
-  padding: 24px;
-  text-align: center;
-}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-.active { display: block; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
 
-h1 { font-size: 22px; margin-bottom: 10px; }
-p { opacity: 0.6; font-size: 14px; }
+    body {
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
 
-.small { font-size: 12px; opacity: 0.4; margin-top: 6px; }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      height: min(92vh, 760px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+    }
 
-button {
-  width: 100%;
-  padding: 16px;
-  margin-top: 12px;
-  background: #111;
-  border: 1px solid #2A2A2A;
-  color: #EAEAEA;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
+    .screen {
+      position: absolute;
+      inset: 0;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
 
-button:hover {
-  background: #151515;
-  transform: scale(1.02);
-}
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
 
-input {
-  width: 100%;
-  padding: 14px;
-  margin-top: 12px;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid #2A2A2A;
-  color: #EAEAEA;
-  outline: none;
-}
-</style>
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    h1, h2, h3 {
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+      font-weight: 700;
+    }
+
+    h1 { font-size: 1.6rem; }
+    h2 { font-size: 1.35rem; }
+    h3 { font-size: 1.1rem; }
+
+    .subtext {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    .directive {
+      font-size: 0.9rem;
+      color: rgba(234, 234, 234, 0.62);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .input {
+      width: 100%;
+      padding: 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0f0f0f;
+      color: var(--text);
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    .input:focus {
+      border-color: #3a3a3a;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 150ms ease, transform 150ms ease;
+      text-align: center;
+    }
+
+    .btn:hover {
+      background: #151515;
+      transform: scale(1.02);
+    }
+
+    .btn.secondary {
+      color: var(--muted);
+    }
+
+    .meta {
+      font-size: 0.84rem;
+      color: rgba(234, 234, 234, 0.5);
+    }
+
+    .inline-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  </style>
 </head>
-
 <body>
+  <main class="app" id="app">
+    <!-- Entry -->
+    <section class="screen" id="entry">
+      <div class="stack">
+        <h1>THE HUMAN STACK</h1>
+        <p class="subtext">System access</p>
+      </div>
+      <button class="btn" data-go="state">Enter</button>
+    </section>
 
-<!-- ENTER -->
-<div id="enter" class="screen active">
-  <h1>THE HUMAN STACK</h1>
-  <p>System access</p>
-  <button onclick="go('state')">Enter</button>
-</div>
+    <!-- State -->
+    <section class="screen" id="state">
+      <div class="stack">
+        <h2>What’s happening right now?</h2>
+        <p class="subtext">Choose the one that feels uncomfortably accurate.</p>
+        <p class="directive">Select one.</p>
+      </div>
+      <div class="stack">
+        <button class="btn state-btn" data-state="INTERRUPT">INTERRUPT</button>
+        <button class="btn state-btn" data-state="STABILISE">STABILISE</button>
+        <button class="btn state-btn" data-state="DECIDE">DECIDE</button>
+        <button class="btn state-btn" data-state="FOCUS">FOCUS</button>
+        <button class="btn state-btn" data-state="EXECUTE">EXECUTE</button>
+        <button class="btn state-btn" data-state="RECLAIM">RECLAIM</button>
+      </div>
+      <p class="meta" id="meta"></p>
+    </section>
 
-<!-- STATE -->
-<div id="state" class="screen">
-  <h1>Where are you right now?</h1>
-  <p>Choose the one that feels uncomfortably accurate.</p>
-  <div class="small">Select one.</div>
+    <!-- Upgrade -->
+    <section class="screen" id="upgrade">
+      <div class="stack">
+        <h2>You’ve used the surface layer.</h2>
+        <p class="subtext">The full system maps and removes your patterns.</p>
+      </div>
+      <div class="stack">
+        <button class="btn" id="unlockBtn">Unlock Full System</button>
+        <button class="btn secondary" data-go="state">Continue</button>
+      </div>
+    </section>
 
-  <button onclick="start('interrupt')">INTERRUPT</button>
-  <button onclick="start('stabilise')">STABILISE</button>
-  <button onclick="start('decide')">DECIDE</button>
-  <button onclick="start('focus')">FOCUS</button>
-  <button onclick="start('execute')">EXECUTE</button>
-  <button onclick="start('reclaim')">RECLAIM</button>
-</div>
+    <!-- INTERRUPT -->
+    <section class="screen flow" id="interrupt-1">
+      <div class="stack">
+        <h3>INTERRUPT</h3>
+        <p class="subtext">You’re looping. This isn’t thinking.</p>
+      </div>
+      <button class="btn" data-go="interrupt-2">Continue</button>
+    </section>
 
-<!-- FLOW TEMPLATE -->
-<div id="flow" class="screen">
-  <h1 id="flowTitle"></h1>
-  <p id="flowSub"></p>
-  <div id="flowContent"></div>
-</div>
+    <section class="screen flow" id="interrupt-2">
+      <div class="stack">
+        <h3>What are you repeating?</h3>
+        <input class="input" id="interruptRepeat" maxlength="40" placeholder="max 5 words" />
+      </div>
+      <button class="btn" id="interruptNext">Next</button>
+    </section>
 
-<!-- CONFIRM -->
-<div id="confirm" class="screen">
-  <h1>Notice the shift</h1>
-  <p>You’ve moved from reaction to control.</p>
-  <button onclick="afterFlow()">Continue</button>
-</div>
+    <section class="screen flow" id="interrupt-3">
+      <div class="stack">
+        <h3>Choose now.</h3>
+      </div>
+      <div class="stack">
+        <button class="btn interrupt-choice" data-choice="continue">Continue</button>
+        <button class="btn interrupt-choice" data-choice="break">Break it</button>
+      </div>
+    </section>
 
-<!-- UPGRADE -->
-<div id="upgrade" class="screen">
-  <h1>You’re inside the surface layer</h1>
-  <p>The full system maps and restructures your patterns.</p>
-  <button>Unlock Full System</button>
-  <button onclick="go('state')">Continue</button>
-</div>
+    <section class="screen flow" id="interrupt-4">
+      <div class="stack">
+        <h3>You just interrupted it.</h3>
+      </div>
+      <button class="btn complete-flow" data-flow="INTERRUPT">Return to state</button>
+    </section>
 
-<script>
-let currentState = null;
-let flowCount = 0;
+    <!-- STABILISE -->
+    <section class="screen flow" id="stabilise-1">
+      <div class="stack">
+        <h3>STABILISE</h3>
+        <p class="subtext">You’re overloaded.</p>
+      </div>
+      <button class="btn" data-go="stabilise-2">Continue</button>
+    </section>
 
-function go(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
+    <section class="screen flow" id="stabilise-2">
+      <div class="stack">
+        <h3>3 real things.</h3>
+        <input class="input" id="stReal1" placeholder="Thing 1" />
+        <input class="input" id="stReal2" placeholder="Thing 2" />
+        <input class="input" id="stReal3" placeholder="Thing 3" />
+      </div>
+      <button class="btn" id="stabiliseNextA">Next</button>
+    </section>
 
-function start(state) {
-  currentState = state;
-  localStorage.setItem("lastState", state);
+    <section class="screen flow" id="stabilise-3">
+      <div class="stack">
+        <h3>One controllable action.</h3>
+        <input class="input" id="stControl" placeholder="Action" />
+      </div>
+      <button class="btn" id="stabiliseNextB">Confirm</button>
+    </section>
 
-  let title = "";
-  let sub = "";
-  let content = "";
+    <section class="screen flow" id="stabilise-4">
+      <div class="stack">
+        <h3>You’re back in control.</h3>
+      </div>
+      <button class="btn complete-flow" data-flow="STABILISE">Return to state</button>
+    </section>
 
-  if(state === "interrupt"){
-    title = "You’re in a loop.";
-    sub = "Let’s interrupt it.";
-    content = `
-      <input placeholder="Single decision (5 words)">
-      <button onclick="nextStep('actdelay')">Continue</button>
-    `;
-  }
+    <!-- DECIDE -->
+    <section class="screen flow" id="decide-1">
+      <div class="stack">
+        <h3>DECIDE</h3>
+        <p class="subtext">You already know the answer.</p>
+      </div>
+      <button class="btn" data-go="decide-2">Continue</button>
+    </section>
 
-  if(state === "stabilise"){
-    title = "Your system is overloaded.";
-    sub = "Return to what is real.";
-    content = `
-      <input placeholder="Thing 1">
-      <input placeholder="Thing 2">
-      <input placeholder="Thing 3">
-      <button onclick="nextStep('action')">Continue</button>
-    `;
-  }
+    <section class="screen flow" id="decide-2">
+      <div class="stack">
+        <h3>What decision are you avoiding?</h3>
+        <input class="input" id="decideAvoiding" placeholder="Decision" />
+      </div>
+      <button class="btn" id="decideNext">Next</button>
+    </section>
 
-  if(state === "decide"){
-    title = "You’re waiting for clarity.";
-    sub = "Movement creates it.";
-    content = `
-      <button onclick="go('confirm')">Start</button>
-      <button onclick="go('confirm')">Change</button>
-      <button onclick="go('confirm')">Stop</button>
-    `;
-  }
+    <section class="screen flow" id="decide-3">
+      <div class="stack">
+        <h3>Pick your move.</h3>
+      </div>
+      <div class="stack">
+        <button class="btn decide-choice" data-choice="now">Decide now</button>
+        <button class="btn decide-choice" data-choice="delay">Delay deliberately</button>
+      </div>
+    </section>
 
-  if(state === "focus"){
-    title = "Your attention is fragmented.";
-    sub = "Choose one target.";
-    content = `
-      <input placeholder="One task">
-      <button onclick="go('confirm')">Lock In</button>
-    `;
-  }
+    <section class="screen flow" id="decide-4">
+      <div class="stack">
+        <h3>You chose.</h3>
+      </div>
+      <button class="btn complete-flow" data-flow="DECIDE">Return to state</button>
+    </section>
 
-  if(state === "execute"){
-    title = "You’re avoiding something.";
-    sub = "Expose it.";
-    content = `
-      <input placeholder="What are you avoiding?">
-      <input placeholder="Smallest action">
-      <button onclick="go('confirm')">Execute</button>
-    `;
-  }
+    <!-- FOCUS -->
+    <section class="screen flow" id="focus-1">
+      <div class="stack">
+        <h3>FOCUS</h3>
+        <p class="subtext">You’re scattered.</p>
+      </div>
+      <button class="btn" data-go="focus-2">Continue</button>
+    </section>
 
-  if(state === "reclaim"){
-    title = "You’re disconnected.";
-    sub = "Re-engage.";
-    content = `
-      <button onclick="go('confirm')">Move</button>
-      <button onclick="go('confirm')">Reset</button>
-      <button onclick="go('confirm')">Breathe</button>
-    `;
-  }
+    <section class="screen flow" id="focus-2">
+      <div class="stack">
+        <h3>One task.</h3>
+        <input class="input" id="focusTask" placeholder="Task" />
+      </div>
+      <button class="btn" id="focusNext">Next</button>
+    </section>
 
-  document.getElementById("flowTitle").innerText = title;
-  document.getElementById("flowSub").innerText = sub;
-  document.getElementById("flowContent").innerHTML = content;
+    <section class="screen flow" id="focus-3">
+      <div class="stack">
+        <h3>Lock in for 10 minutes.</h3>
+      </div>
+      <button class="btn" data-go="focus-4">Lock in</button>
+    </section>
 
-  go('flow');
-}
+    <section class="screen flow" id="focus-4">
+      <div class="stack">
+        <h3>Stay there.</h3>
+      </div>
+      <button class="btn complete-flow" data-flow="FOCUS">Return to state</button>
+    </section>
 
-function nextStep(type){
-  if(type === "actdelay"){
-    document.getElementById("flowContent").innerHTML = `
-      <button onclick="go('confirm')">Act</button>
-      <button onclick="go('confirm')">Delay</button>
-    `;
-  }
-  if(type === "action"){
-    document.getElementById("flowContent").innerHTML = `
-      <input placeholder="One controllable action">
-      <button onclick="go('confirm')">Act Now</button>
-    `;
-  }
-}
+    <!-- EXECUTE -->
+    <section class="screen flow" id="execute-1">
+      <div class="stack">
+        <h3>EXECUTE</h3>
+        <p class="subtext">You’re delaying something.</p>
+      </div>
+      <button class="btn" data-go="execute-2">Continue</button>
+    </section>
 
-function afterFlow(){
-  flowCount++;
+    <section class="screen flow" id="execute-2">
+      <div class="stack">
+        <h3>What are you avoiding?</h3>
+        <input class="input" id="executeAvoiding" placeholder="Avoiding" />
+      </div>
+      <button class="btn" id="executeNextA">Next</button>
+    </section>
 
-  if(flowCount >= 2){
-    flowCount = 0;
-    go('upgrade');
-  } else {
-    go('state');
-  }
-}
+    <section class="screen flow" id="execute-3">
+      <div class="stack">
+        <h3>Smallest action.</h3>
+        <input class="input" id="executeSmallest" placeholder="Action" />
+      </div>
+      <button class="btn" id="executeBtn">Execute</button>
+    </section>
 
-window.onload = () => {
-  const last = localStorage.getItem("lastState");
-  if(last){
-    start(last);
-  }
-};
-</script>
+    <section class="screen flow" id="execute-4">
+      <div class="stack">
+        <h3>You moved.</h3>
+      </div>
+      <button class="btn complete-flow" data-flow="EXECUTE">Return to state</button>
+    </section>
 
+    <!-- RECLAIM -->
+    <section class="screen flow" id="reclaim-1">
+      <div class="stack">
+        <h3>RECLAIM</h3>
+        <p class="subtext">You’ve drifted.</p>
+      </div>
+      <button class="btn" data-go="reclaim-2">Continue</button>
+    </section>
+
+    <section class="screen flow" id="reclaim-2">
+      <div class="stack">
+        <h3>Choose.</h3>
+      </div>
+      <div class="stack">
+        <button class="btn reclaim-choice" data-choice="move">Move</button>
+        <button class="btn reclaim-choice" data-choice="reset">Reset</button>
+        <button class="btn reclaim-choice" data-choice="breathe">Breathe</button>
+      </div>
+    </section>
+
+    <section class="screen flow" id="reclaim-3">
+      <div class="stack">
+        <h3>What changed?</h3>
+        <input class="input" id="reclaimChanged" placeholder="What changed" />
+      </div>
+      <button class="btn" id="reclaimNext">Next</button>
+    </section>
+
+    <section class="screen flow" id="reclaim-4">
+      <div class="stack">
+        <h3>You’re back.</h3>
+      </div>
+      <button class="btn complete-flow" data-flow="RECLAIM">Return to state</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "humanStackData_v1";
+      const app = document.getElementById("app");
+      const screens = [...document.querySelectorAll(".screen")];
+      const meta = document.getElementById("meta");
+
+      const defaultData = {
+        flowsCompleted: 0,
+        statesSelected: [],
+        lastState: null,
+        upgradeShown: false,
+        interrupt: {},
+        stabilise: {},
+        decide: {},
+        focus: {},
+        execute: {},
+        reclaim: {}
+      };
+
+      let data = loadData();
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultData };
+          return { ...defaultData, ...JSON.parse(raw) };
+        } catch {
+          return { ...defaultData };
+        }
+      }
+
+      function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+
+      function showScreen(id) {
+        screens.forEach((s) => s.classList.toggle("active", s.id === id));
+      }
+
+      function refreshMeta() {
+        meta.textContent = `Completed: ${data.flowsCompleted} • States used: ${[...new Set(data.statesSelected)].join(", ") || "None"}`;
+      }
+
+      function wordsCount(text) {
+        return text.trim().split(/\s+/).filter(Boolean).length;
+      }
+
+      function goToState() {
+        refreshMeta();
+        if (data.flowsCompleted >= 2 && !data.upgradeShown) {
+          data.upgradeShown = true;
+          saveData();
+          showScreen("upgrade");
+          return;
+        }
+        showScreen("state");
+      }
+
+      function startFlow(state) {
+        data.statesSelected.push(state);
+        data.lastState = state;
+        saveData();
+
+        const map = {
+          INTERRUPT: "interrupt-1",
+          STABILISE: "stabilise-1",
+          DECIDE: "decide-1",
+          FOCUS: "focus-1",
+          EXECUTE: "execute-1",
+          RECLAIM: "reclaim-1"
+        };
+        showScreen(map[state]);
+      }
+
+      function completeFlow(flow) {
+        data.flowsCompleted += 1;
+        saveData();
+        goToState();
+      }
+
+      app.addEventListener("click", (e) => {
+        const target = e.target.closest("button");
+        if (!target) return;
+
+        const go = target.dataset.go;
+        if (go) {
+          if (go === "state") {
+            goToState();
+          } else {
+            showScreen(go);
+          }
+          return;
+        }
+
+        if (target.classList.contains("state-btn")) {
+          startFlow(target.dataset.state);
+          return;
+        }
+
+        if (target.classList.contains("complete-flow")) {
+          completeFlow(target.dataset.flow);
+          return;
+        }
+
+        if (target.classList.contains("interrupt-choice")) {
+          data.interrupt.choice = target.dataset.choice;
+          saveData();
+          showScreen("interrupt-4");
+          return;
+        }
+
+        if (target.classList.contains("decide-choice")) {
+          data.decide.choice = target.dataset.choice;
+          saveData();
+          showScreen("decide-4");
+          return;
+        }
+
+        if (target.classList.contains("reclaim-choice")) {
+          data.reclaim.choice = target.dataset.choice;
+          saveData();
+          showScreen("reclaim-3");
+          return;
+        }
+      });
+
+      document.getElementById("unlockBtn").addEventListener("click", () => {
+        window.open("about:blank", "_blank");
+      });
+
+      document.getElementById("interruptNext").addEventListener("click", () => {
+        const val = document.getElementById("interruptRepeat").value.trim();
+        if (!val || wordsCount(val) > 5) return;
+        data.interrupt.repeat = val;
+        saveData();
+        showScreen("interrupt-3");
+      });
+
+      document.getElementById("stabiliseNextA").addEventListener("click", () => {
+        const a = document.getElementById("stReal1").value.trim();
+        const b = document.getElementById("stReal2").value.trim();
+        const c = document.getElementById("stReal3").value.trim();
+        if (!a || !b || !c) return;
+        data.stabilise.reals = [a, b, c];
+        saveData();
+        showScreen("stabilise-3");
+      });
+
+      document.getElementById("stabiliseNextB").addEventListener("click", () => {
+        const action = document.getElementById("stControl").value.trim();
+        if (!action) return;
+        data.stabilise.action = action;
+        saveData();
+        showScreen("stabilise-4");
+      });
+
+      document.getElementById("decideNext").addEventListener("click", () => {
+        const val = document.getElementById("decideAvoiding").value.trim();
+        if (!val) return;
+        data.decide.avoiding = val;
+        saveData();
+        showScreen("decide-3");
+      });
+
+      document.getElementById("focusNext").addEventListener("click", () => {
+        const task = document.getElementById("focusTask").value.trim();
+        if (!task) return;
+        data.focus.task = task;
+        saveData();
+        showScreen("focus-3");
+      });
+
+      document.getElementById("executeNextA").addEventListener("click", () => {
+        const val = document.getElementById("executeAvoiding").value.trim();
+        if (!val) return;
+        data.execute.avoiding = val;
+        saveData();
+        showScreen("execute-3");
+      });
+
+      document.getElementById("executeBtn").addEventListener("click", () => {
+        const val = document.getElementById("executeSmallest").value.trim();
+        if (!val) return;
+        data.execute.smallest = val;
+        saveData();
+        showScreen("execute-4");
+      });
+
+      document.getElementById("reclaimNext").addEventListener("click", () => {
+        const changed = document.getElementById("reclaimChanged").value.trim();
+        if (!changed) return;
+        data.reclaim.changed = changed;
+        saveData();
+        showScreen("reclaim-4");
+      });
+
+      refreshMeta();
+      if (data.statesSelected.length > 0 || data.flowsCompleted > 0 || data.lastState) {
+        goToState();
+      } else {
+        showScreen("entry");
+      }
+    })();
+  </script>
 </body>
 </html>
